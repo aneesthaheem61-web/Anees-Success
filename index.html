@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AT Success — AI Chart Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">📊</span>
+        <span class="logo-text">AT Success</span>
+      </div>
+      <div class="ai-badge" id="aiBadge">
+        <span class="pulse-dot"></span>
+        <span id="aiStatusText">Loading...</span>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Upload any clean market chart</h1>
+      <p class="subtitle">AT Success reads the timeframe, evaluates visible price action and returns a structured, risk-defined scenario.</p>
+    </section>
+
+    <!-- Steps Indicator -->
+    <div class="steps-bar">
+      <div class="step-indicator active" data-step="1">
+        <span class="step-num">01</span>
+        <span class="step-label">Upload chart</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-indicator" data-step="2">
+        <span class="step-num">02</span>
+        <span class="step-label">Confirm timeframe</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-indicator" data-step="3">
+        <span class="step-num">03</span>
+        <span class="step-label">Review analysis</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-grid">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">ANALYSIS FLOW</div>
+        <div class="flow-steps">
+          <div class="flow-step active" id="flowStep1">
+            <div class="flow-num">1</div>
+            <div>
+              <div class="flow-label">Upload chart</div>
+              <div class="flow-sub">PNG, JPG or WEBP</div>
+            </div>
+            <div class="flow-check">✓</div>
+          </div>
+          <div class="flow-step" id="flowStep2">
+            <div class="flow-num">2</div>
+            <div>
+              <div class="flow-label">Set timeframe</div>
+              <div class="flow-sub">AI detect or manual</div>
+            </div>
+            <div class="flow-check">✓</div>
+          </div>
+          <div class="flow-step" id="flowStep3">
+            <div class="flow-num">3</div>
+            <div>
+              <div class="flow-label">AI analysis</div>
+              <div class="flow-sub">Levels & risk profile</div>
+            </div>
+            <div class="flow-check">✓</div>
+          </div>
+        </div>
+        <div class="privacy-note">
+          <span>🔒</span>
+          <div>
+            <strong>Private by design</strong>
+            <p>Your chart is sent only to the configured AI model for analysis.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Content Area -->
+      <main class="content">
+        <!-- STEP 1: Upload -->
+        <div class="panel active" id="panel1">
+          <div class="panel-header">
+            <span class="panel-tag">STEP 01</span>
+            <button class="btn-new-chart" id="btnNewChart" style="display:none" onclick="resetApp()">↻ New chart</button>
+          </div>
+          <h2>Upload a chart screenshot</h2>
+          <p class="panel-desc">Drag & drop or click to select your trading chart.</p>
+
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="drop-content">
+              <div class="drop-icon">📁</div>
+              <div class="drop-text">Drop your chart here or <strong>click to browse</strong></div>
+              <div class="drop-formats">PNG, JPG, WEBP — max 10 MB</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Timeframe -->
+        <div class="panel" id="panel2">
+          <div class="panel-header">
+            <span class="panel-tag">STEP 02</span>
+            <button class="btn-new-chart" onclick="resetApp()">↻ New chart</button>
+          </div>
+          <h2>Confirm the timeframe</h2>
+          <p class="panel-desc">Review the inputs and try the analysis again.</p>
+
+          <!-- Chart Preview -->
+          <div class="chart-preview">
+            <img id="chartPreview" alt="Chart preview">
+            <div class="chart-filename" id="chartFilename"></div>
+            <button class="btn-replace" onclick="replaceChart()">Replace</button>
+          </div>
+
+          <!-- Timeframe Detection -->
+          <div class="timeframe-section" id="timeframeSection">
+            <div class="tf-header">
+              <div class="tf-icon"></div>
+              <div>
+                <div class="tf-title">AI Timeframe Detection</div>
+                <div class="tf-status" id="tfStatus">Detecting...</div>
+              </div>
+              <button class="btn-manual" id="btnManual" onclick="showManualTimeframe()">Manual</button>
+            </div>
+            <div id="tfResult" class="tf-result" style="display:none"></div>
+          </div>
+
+          <!-- Manual Input -->
+          <div class="manual-inputs">
+            <div class="input-group">
+              <label>Confirm timeframe</label>
+              <select id="timeframeSelect">
+                <option value="1m">1m</option>
+                <option value="3m">3m</option>
+                <option value="5m" selected>5m</option>
+                <option value="15m">15m</option>
+                <option value="30m">30m</option>
+                <option value="1H">1H</option>
+                <option value="2H">2H</option>
+                <option value="4H">4H</option>
+                <option value="1D">1D</option>
+                <option value="1W">1W</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Instrument <span class="optional">optional</span></label>
+              <input type="text" id="instrumentInput" placeholder="e.g. XAUUSD">
+            </div>
+            <div class="input-group">
+              <label>Current price <span class="optional">optional</span></label>
+              <input type="text" id="priceInput" placeholder="e.g. 4,073.630">
+            </div>
+          </div>
+
+          <!-- Error Display -->
+          <div class="error-box" id="errorBox" style="display:none">
+            <strong id="errorTitle"></strong>
+            <p id="errorMsg"></p>
+            <button class="error-close" onclick="hideError()">✕</button>
+          </div>
+
+          <!-- Analyze Button -->
+          <button class="btn-analyze" id="btnAnalyze" onclick="runAnalysis()">
+            <span>Run AI Analysis</span>
+          </button>
+          <button class="btn-analyze loading" id="btnAnalyzeLoading" style="display:none" disabled>
+            <span class="spinner"></span>
+            <span>Analyzing chart...</span>
+          </button>
+        </div>
+
+        <!-- STEP 3: Results -->
+        <div class="panel" id="panel3">
+          <div class="panel-header">
+            <span class="panel-tag">STEP 03</span>
+            <button class="btn-new-chart" onclick="resetApp()">↻ New chart</button>
+          </div>
+          <h2>Analysis Results</h2>
+          <p class="panel-desc">AI-generated trading scenario based on visible chart data.</p>
+
+          <!-- Demo Warning -->
+          <div class="demo-warning" id="demoWarning" style="display:none">
+            ⚠️ DEMO MODE — No AI key configured. Results are simulated.
+          </div>
+
+          <!-- Loading -->
+          <div class="analysis-loading" id="analysisLoading" style="display:none">
+            <div class="loading-spinner"></div>
+            <p>AI is analyzing your chart...</p>
+          </div>
+
+          <!-- Results Content -->
+          <div id="resultsContent" style="display:none">
+            <!-- Bias Card -->
+            <div class="bias-card" id="biasCard">
+              <div class="bias-label" id="biasLabel">LONG</div>
+              <div class="bias-confidence" id="biasConfidence">65% confidence</div>
+            </div>
+
+            <!-- Instrument Info -->
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-label">Instrument</span>
+                <span class="info-value" id="resInstrument">XAUUSD</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Timeframe</span>
+                <span class="info-value" id="resTimeframe">5m</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Current Price</span>
+                <span class="info-value" id="resPrice">4,073.63</span>
+              </div>
+            </div>
+
+            <!-- Price Levels -->
+            <div class="levels-grid">
+              <div class="level-card entry">
+                <div class="level-title">Entry Zone</div>
+                <div class="level-range">
+                  <span id="resEntryLow">4,067.00</span> — <span id="resEntryHigh">4,080.00</span>
+                </div>
+              </div>
+              <div class="level-card stop">
+                <div class="level-title">Stop Loss</div>
+                <div class="level-value" id="resStopLoss">4,041.00</div>
+              </div>
+              <div class="level-card tp">
+                <div class="level-title">Take Profit 1</div>
+                <div class="level-value" id="resTp1">4,114.00</div>
+              </div>
+              <div class="level-card tp">
+                <div class="level-title">Take Profit 2</div>
+                <div class="level-value" id="resTp2">4,146.00</div>
+              </div>
+              <div class="level-card rr">
+                <div class="level-title">Risk : Reward</div>
+                <div class="level-value" id="resRR">1 : 2.5</div>
+              </div>
+              <div class="level-card horizon">
+                <div class="level-title">Horizon</div>
+                <div class="level-value" id="resHorizon">Next 3–8 candles</div>
+              </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="summary-card">
+              <div class="summary-title">AI Summary</div>
+              <p id="resSummary"></p>
+            </div>
+
+            <!-- Invalidation -->
+            <div class="invalidation-card">
+              <div class="invalidation-title">⚠️ Invalidation</div>
+              <p id="resInvalidation"></p>
+            </div>
+
+            <!-- Reasons -->
+            <div class="reasons-card">
+              <div class="reasons-title">📋 Analysis Reasons</div>
+              <ul id="resReasons"></ul>
+            </div>
+
+            <!-- Warnings -->
+            <div class="warnings-card" id="warningsCard" style="display:none">
+              <div class="warnings-title">⚡ Warnings</div>
+              <ul id="resWarnings"></ul>
+            </div>
+
+            <!-- New Analysis Button -->
+            <div class="result-actions">
+              <button class="btn-new-analysis" onclick="resetApp()">📊 Analyze Another Chart</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

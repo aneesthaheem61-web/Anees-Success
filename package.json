@@ -1,0 +1,12 @@
+{
+  "name": "at-success-ai-chart-analyzer",
+  "version": "1.0.0",
+  "description": "AI-powered trading chart analysis web app using OpenAI vision",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "keywords": ["ai", "chart-analysis", "openai", "trading"],
+  "license": "MIT"
+}
